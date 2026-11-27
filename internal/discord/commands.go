@@ -110,9 +110,10 @@ func (d *DiscordClient) commandDailyQuotation(i *discordgo.InteractionCreate) {
 		if j > 9 {
 			break
 		}
+		formattedValue := fmt.Sprintf("Open: %s\nHigh: %s\nLow: %s\nClose: %s\nVolume: %s", timeSeriesDaily.TimeSeries[day].Open, timeSeriesDaily.TimeSeries[day].High, timeSeriesDaily.TimeSeries[day].Low, timeSeriesDaily.TimeSeries[day].Close, timeSeriesDaily.TimeSeries[day].Volume)
 		embedFields = append(embedFields, &discordgo.MessageEmbedField{
 			Name:   day,
-			Value:  "Open: " + timeSeriesDaily.TimeSeries[day].Open + " High: " + timeSeriesDaily.TimeSeries[day].High + " Low: " + timeSeriesDaily.TimeSeries[day].Low + " Close: " + timeSeriesDaily.TimeSeries[day].Close + " Volume: " + timeSeriesDaily.TimeSeries[day].Volume,
+			Value:  formattedValue,
 			Inline: false,
 		})
 	}
