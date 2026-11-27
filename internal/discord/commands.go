@@ -1,6 +1,7 @@
 package discord
 
 import (
+	"fmt"
 	"sort"
 
 	"github.com/bwmarrin/discordgo"
@@ -23,6 +24,18 @@ var commands = []*discordgo.ApplicationCommand{
 			},
 		},
 	},
+	{
+		Name:        "search",
+		Description: "Search information about a stock",
+		Options: []*discordgo.ApplicationCommandOption{
+			{
+				Type:        discordgo.ApplicationCommandOptionString,
+				Name:        "stock",
+				Description: "Search for a stock",
+				Required:    true,
+			},
+		},
+	},
 }
 
 func (d *DiscordClient) handleInteraction(s *discordgo.Session, i *discordgo.InteractionCreate) {
@@ -36,6 +49,9 @@ func (d *DiscordClient) handleInteraction(s *discordgo.Session, i *discordgo.Int
 
 	case "daily-quotation":
 		d.commandDailyQuotation(i)
+
+	case "search":
+		d.commandSearch(i)
 	}
 }
 
@@ -106,6 +122,40 @@ func (d *DiscordClient) commandDailyQuotation(i *discordgo.InteractionCreate) {
 			Embeds: []*discordgo.MessageEmbed{{
 				Title:       "Quotation for " + symbol,
 				Description: "Last 10 days",
+				Fields:      embedFields,
+			}},
+		},
+	})
+}
+
+func (d *DiscordClient) commandSearch(i *discordgo.InteractionCreate) {
+	options := i.ApplicationCommandData().Options
+	symbol := options[0].StringValue()
+	bestMatches, err := d.stockAPIClient.TyckerSearch(symbol)
+	if err != nil {
+		d.session.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
+			Type: discordgo.InteractionResponseChannelMessageWithSource,
+			Data: &discordgo.InteractionResponseData{
+				Content: "Failed to fetch information for your ticker.",
+			},
+		})
+		return
+	}
+	var embedFields []*discordgo.MessageEmbedField
+	for _, match := range bestMatches.BestMatches {
+		formattedValue := fmt.Sprintf("Symbol: %s\nType: %s\nRegion: %s\nMarket open: %s\nMarket close: %s\nTimezone: %s\n Currency: %s\nMatch score: %s", match.Symbol, match.Type, match.Region, match.MarketOpen, match.MarketClose, match.Timezone, match.Currency, match.MatchScore)
+		embedFields = append(embedFields, &discordgo.MessageEmbedField{
+			Name:   match.Name,
+			Value:  formattedValue,
+			Inline: false,
+		})
+	}
+	d.session.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
+		Type: discordgo.InteractionResponseChannelMessageWithSource,
+		Data: &discordgo.InteractionResponseData{
+			Embeds: []*discordgo.MessageEmbed{{
+				Title:       "Information for " + symbol,
+				Description: "Closest matches",
 				Fields:      embedFields,
 			}},
 		},
