@@ -3,24 +3,24 @@ package discord
 import (
 	"fmt"
 
-	"github.com/anthony-barret/stonks/internal/providers/alphavantage"
+	"github.com/anthony-barret/stonks/internal/repository"
 	"github.com/bwmarrin/discordgo"
 )
 
 type DiscordClient struct {
-	session        *discordgo.Session
-	applicationID  string
-	guildID        string
-	stockAPIClient *alphavantage.Client
+	session       *discordgo.Session
+	applicationID string
+	guildID       string
+	db            *repository.DataBase
 }
 
-func NewClient(appID string, guildID string, token string, stockAPIClient *alphavantage.Client) (*DiscordClient, error) {
+func NewClient(appID string, guildID string, token string, db *repository.DataBase) (*DiscordClient, error) {
 	session, err := discordgo.New("Bot " + token)
 	if err != nil {
 		return nil, fmt.Errorf("create discord session: %w", err)
 	}
 
-	client := &DiscordClient{session: session, applicationID: appID, guildID: guildID, stockAPIClient: stockAPIClient}
+	client := &DiscordClient{session: session, applicationID: appID, guildID: guildID, db: db}
 	client.session.AddHandler(client.handleInteraction)
 
 	return client, nil
