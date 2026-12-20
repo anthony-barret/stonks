@@ -4,13 +4,16 @@ import (
 	"testing"
 
 	"github.com/anthony-barret/stonks/internal/providers/alphavantage"
+	"github.com/anthony-barret/stonks/internal/repository"
+	"github.com/redis/go-redis/v9"
 )
 
 func TestNewClient(t *testing.T) {
 	applicationID := "appID"
 	guildID := "guildID"
 	token := "token"
-	client, err := NewClient(applicationID, guildID, token, alphavantage.NewClient("test-api-key"))
+	db := repository.NewDataBase(redis.Options{Addr: "localhost:1234", Password: "", DB: 0}, alphavantage.NewClient("test-api-key"))
+	client, err := NewClient(applicationID, guildID, token, db)
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
 	}
@@ -23,7 +26,7 @@ func TestNewClient(t *testing.T) {
 	if client.session.Token != "Bot "+token {
 		t.Errorf("expected session.Token %q, got %q", "Bot "+token, client.session.Token)
 	}
-	if _, ok := interface{}(client.stockAPIClient).(*alphavantage.Client); !ok {
-		t.Fatal("stockAPIClient has an incorrect type")
+	if _, ok := interface{}(client.db).(*repository.DataBase); !ok {
+		t.Fatal("db has an incorrect type")
 	}
 }
