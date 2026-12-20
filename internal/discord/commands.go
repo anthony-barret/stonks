@@ -56,7 +56,7 @@ func (d *DiscordClient) handleInteraction(s *discordgo.Session, i *discordgo.Int
 }
 
 func (d *DiscordClient) commandMarketStatus(i *discordgo.InteractionCreate) {
-	marketStatus, err := d.stockAPIClient.GetMarketStatus()
+	marketStatus, err := d.db.GetMarketStatus()
 	if err != nil {
 		d.session.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
 			Type: discordgo.InteractionResponseChannelMessageWithSource,
@@ -89,7 +89,7 @@ func (d *DiscordClient) commandMarketStatus(i *discordgo.InteractionCreate) {
 func (d *DiscordClient) commandDailyQuotation(i *discordgo.InteractionCreate) {
 	options := i.ApplicationCommandData().Options
 	symbol := options[0].StringValue()
-	timeSeriesDaily, err := d.stockAPIClient.GetTimeSeriesDailyForSymbol(symbol)
+	timeSeriesDaily, err := d.db.GetTimeSeriesDailyForSymbol(symbol)
 	if err != nil {
 		d.session.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
 			Type: discordgo.InteractionResponseChannelMessageWithSource,
@@ -132,7 +132,7 @@ func (d *DiscordClient) commandDailyQuotation(i *discordgo.InteractionCreate) {
 func (d *DiscordClient) commandSearch(i *discordgo.InteractionCreate) {
 	options := i.ApplicationCommandData().Options
 	symbol := options[0].StringValue()
-	bestMatches, err := d.stockAPIClient.TyckerSearch(symbol)
+	bestMatches, err := d.db.TyckerSearch(symbol)
 	if err != nil {
 		d.session.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
 			Type: discordgo.InteractionResponseChannelMessageWithSource,
