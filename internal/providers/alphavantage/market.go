@@ -42,3 +42,7 @@ func (c *Client) GetMarketStatus() (*MarketStatus, error) {
 	}
 	return &market, nil
 }
+
+func (ms MarketStatus) MarshalBinary() ([]byte, error) {
+	return json.Marshal(ms)
+}
