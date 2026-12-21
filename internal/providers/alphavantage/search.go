@@ -43,3 +43,7 @@ func (c *Client) TyckerSearch(keywords string) (*BestMatches, error) {
 	}
 	return &matches, nil
 }
+
+func (bm BestMatches) MarshalBinary() ([]byte, error) {
+	return json.Marshal(bm)
+}
