@@ -89,7 +89,8 @@ func (d *DiscordClient) commandMarketStatus(i *discordgo.InteractionCreate) {
 func (d *DiscordClient) commandDailyQuotation(i *discordgo.InteractionCreate) {
 	options := i.ApplicationCommandData().Options
 	symbol := options[0].StringValue()
-	timeSeriesDaily, err := d.db.GetTimeSeriesDailyForSymbol(symbol)
+	limit := 10
+	timeSeriesDaily, err := d.db.GetTimeSeriesDailyForSymbol(symbol, limit)
 	if err != nil {
 		d.session.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
 			Type: discordgo.InteractionResponseChannelMessageWithSource,
