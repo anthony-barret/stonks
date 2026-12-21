@@ -39,3 +39,19 @@ func (db *DataBase) GetMarketStatus() (*alphavantage.MarketStatus, error) {
 	db.redisClient.Set(context.Background(), "market_status", marketStatus, time.Hour)
 	return marketStatus, nil
 }
+
+func (db *DataBase) TyckerSearch(symbol string) (*alphavantage.BestMatches, error) {
+	redisBestMatches, err := db.redisClient.Get(context.Background(), "search:"+symbol).Result()
+	if err != redis.Nil {
+		// Use the cached version
+		var bm alphavantage.BestMatches
+		json.Unmarshal([]byte(redisBestMatches), &bm)
+		return &bm, nil
+	}
+	bestMatches, err := db.stockAPIClient.TyckerSearch(symbol)
+	if err != nil {
+		return nil, err
+	}
+	db.redisClient.Set(context.Background(), "search:"+symbol, bestMatches, time.Hour)
+	return bestMatches, nil
+}
