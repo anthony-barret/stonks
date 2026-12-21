@@ -46,3 +46,7 @@ func (c *Client) GetTimeSeriesDailyForSymbol(symbol string) (*TimeSeries, error)
 	}
 	return &timeSeries, nil
 }
+
+func (ts TimeSeries) MarshalBinary() ([]byte, error) {
+	return json.Marshal(ts)
+}
