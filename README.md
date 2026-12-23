@@ -25,6 +25,8 @@ go run ./cmd/bot
 
 ## Technologies
 
-- [Go](https://go.dev/)
-- [DiscordGo](https://github.com/bwmarrin/discordgo)
 - [Alpha Vantage](https://www.alphavantage.co/)
+- [DiscordGo](https://github.com/bwmarrin/discordgo)
+- [Go](https://go.dev/)
+- [go-redis](https://github.com/redis/go-redis)
+- [Redis](https://redis.io/)
